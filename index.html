@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIB-4 肝纖維化指數計算機｜鄭堪弘醫師 鄭煒達診所</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #f0fdfa;
+      --primary-dark: #115e59;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --low-bg: #ecfdf5;
+      --low-border: #10b981;
+      --low-text: #065f46;
+      --mid-bg: #fffbeb;
+      --mid-border: #f59e0b;
+      --mid-text: #92400e;
+      --high-bg: #fef2f2;
+      --high-border: #ef4444;
+      --high-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 24px 22px;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .clinic-badge {
+      display: inline-block;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 16px 16px;
+      padding: 24px 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .plt-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.99); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+      flex: 0.45;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 14px;
+      border-left: 6px solid var(--primary);
+    }
+
+    .result-box.low {
+      background: var(--low-bg);
+      border-left-color: var(--low-border);
+      color: var(--low-text);
+    }
+
+    .result-box.mid {
+      background: var(--mid-bg);
+      border-left-color: var(--mid-border);
+      color: var(--mid-text);
+    }
+
+    .result-box.high {
+      background: var(--high-bg);
+      border-left-color: var(--high-border);
+      color: var(--high-text);
+    }
+
+    .score-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .score-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .risk-badge {
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .age-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .edu-section {
+      margin-top: 24px;
+      padding: 20px;
+      background: var(--primary-light);
+      border: 1px solid #ccfbf1;
+      border-radius: 14px;
+    }
+
+    .edu-section h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+    }
+
+    .edu-section ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .edu-section li {
+      margin-bottom: 8px;
+      font-size: 0.93rem;
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .signature {
+      margin-top: 14px;
+      text-align: right;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 12px;
+      color: #dc2626;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="clinic-badge">鄭煒達診所｜臨床衛教評估工具</div>
+      <h1>FIB-4 肝纖維化指數計算機</h1>
+      <p>輸入年齡與抽血數值，快速評估脂肪肝與慢性肝炎之肝纖維化風險</p>
+    </div>
+
+    <div class="card">
+      <form id="fib4Form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="age">年齡 <span class="hint">(歲)</span></label>
+            <input type="number" id="age" min="1" max="120" step="1" placeholder="例如：45" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ast">AST (GOT) <span class="hint">(U/L)</span></label>
+            <input type="number" id="ast" min="1" step="0.1" placeholder="例如：32" required />
+          </div>
+
+          <div class="form-group">
+            <label for="alt">ALT (GPT) <span class="hint">(U/L)</span></label>
+            <input type="number" id="alt" min="1" step="0.1" placeholder="例如：40" required />
+          </div>
+
+          <div class="form-group full">
+            <label for="plt">血小板 (Platelets)</label>
+            <div class="plt-row">
+              <input type="number" id="plt" min="0.1" step="0.1" placeholder="例如：220" required />
+              <select id="pltUnit" aria-label="血小板單位">
+                <option value="k_ul">10³/µL 或 K/µL (例：220)</option>
+                <option value="wan_ul">萬/µL (例：22)</option>
+                <option value="ul">/µL (例：220000)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="errorMsg" class="error-msg">請完整輸入大於 0 的有效數值。</div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">計算 FIB-4 指數</button>
+          <button type="button" id="resetBtn" class="btn-secondary">清除重填</button>
+        </div>
+      </form>
+
+      <div id="resultBox" class="result-box" role="status" aria-live="polite">
+        <div class="score-header">
+          <div>
+            <div style="font-size:0.85rem; opacity:0.85;">計算結果（FIB-4 Index）</div>
+            <div id="scoreValue" class="score-value">0.00</div>
+          </div>
+          <div id="riskBadge" class="risk-badge"></div>
+        </div>
+        <div id="riskSummary" style="font-size:0.95rem;"></div>
+        <div id="ageNote" class="age-note" style="display:none;"></div>
+      </div>
+
+      <div class="edu-section">
+        <h2>日常護肝與追蹤衛教建議</h2>
+        <ul>
+          <li><strong>體重與代謝管理：</strong>若有脂肪肝或過重情形，減重 <strong>7%–10%</strong> 是目前實證最有效能改善脂肪堆積與初期纖維化的方式，並同步控制血糖、血脂與血壓。</li>
+          <li><strong>飲食調整原則：</strong>減少含糖飲料、精緻澱粉與高果糖食物；提高蔬菜、優質蛋白質與原型食物比例，避免熬夜與過度進補或服用來路不明的草藥偏方。</li>
+          <li><strong>規律運動與戒酒：</strong>每週累積至少 150 分鐘中強度有氧運動並搭配肌力訓練；若已有肝纖維化風險，建議<strong>嚴格戒酒</strong>以減少肝細胞持續發炎。</li>
+          <li><strong>判讀注意事項：</strong>急性肝炎發作（AST/ALT 短時間暴升）或本身有血小板偏低疾病者，FIB-4 數值可能偏高而失真，請務必由醫師搭配腹部超音波綜合判讀。</li>
+        </ul>
+      </div>
+
+      <div class="disclaimer">
+        ※ 本計算工具僅供健康衛教與臨床初篩參考，無法取代醫師之專業診斷與腹部超音波／肝纖維化掃描（FibroScan）等檢查。如有 B/C 型肝炎、脂肪肝或肝功能異常，請定期回診評估。
+        <div class="signature">鄭堪弘醫師｜鄭煒達診所</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("fib4Form");
+    const resetBtn = document.getElementById("resetBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const resultBox = document.getElementById("resultBox");
+    const scoreValue = document.getElementById("scoreValue");
+    const riskBadge = document.getElementById("riskBadge");
+    const riskSummary = document.getElementById("riskSummary");
+    const ageNote = document.getElementById("ageNote");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const age = parseFloat(document.getElementById("age").value);
+      const ast = parseFloat(document.getElementById("ast").value);
+      const alt = parseFloat(document.getElementById("alt").value);
+      const pltRaw = parseFloat(document.getElementById("plt").value);
+      const pltUnit = document.getElementById("pltUnit").value;
+
+      if ([age, ast, alt, pltRaw].some(v => isNaN(v) || v <= 0)) {
+        errorMsg.style.display = "block";
+        resultBox.style.display = "none";
+        return;
+      }
+      errorMsg.style.display = "none";
+
+      // 統一換算為 10^9/L (數值等同 10^3/µL)
+      let plt = pltRaw;
+      if (pltUnit === "wan_ul") plt = pltRaw * 10;
+      else if (pltUnit === "ul") plt = pltRaw / 1000;
+
+      const fib4 = (age * ast) / (plt * Math.sqrt(alt));
+      scoreValue.textContent = fib4.toFixed(2);
+
+      const lowCutoff = age >= 65 ? 2.0 : 1.3;
+      const highCutoff = 2.67;
+
+      resultBox.classList.remove("low", "mid", "high");
+
+      if (fib4 < lowCutoff) {
+        resultBox.classList.add("low");
+        riskBadge.textContent = "低風險（Low Risk）";
+        riskSummary.innerHTML =
+          "目前進展期肝纖維化的風險較低（切點小於 " + lowCutoff.toFixed(2) + "）。建議維持規律運動、健康飲食與體重控制，並依醫師建議每 1–3 年定期抽血與腹部超音波追蹤。";
+      } else if (fib4 <= highCutoff) {
+        resultBox.classList.add("mid");
+        riskBadge.textContent = "中度／不確定風險（Indeterminate）";
+        riskSummary.innerHTML =
+          "數值落於灰色地帶（" + lowCutoff.toFixed(2) + " – " + highCutoff.toFixed(2) + "）。建議回診與醫師討論，進一步安排<strong>肝纖維化掃描（FibroScan／肝臟彈性超音波）</strong>或相關進階檢查，以確認實際肝臟硬度。";
+      } else {
+        resultBox.classList.add("high");
+        riskBadge.textContent = "高風險（High Risk）";
+        riskSummary.innerHTML =
+          "數值高於 " + highCutoff.toFixed(2) + "，進展期肝纖維化機率顯著提高。建議<strong>儘速回診或轉介肝膽腸胃科</strong>安排進階影像檢查與積極治療，切勿自行服用偏方或護肝成藥。";
+      }
+
+      if (age >= 65) {
+        ageNote.style.display = "block";
+        ageNote.textContent = "年齡修正提示：65 歲以上長者因年齡權重影響，低風險切點依國際指引自動調整為小於 2.00。";
+      } else if (age < 35) {
+        ageNote.style.display = "block";
+        ageNote.textContent = "年齡修正提示：35 歲以下族群使用 FIB-4 可能低估纖維化風險，建議由醫師搭配腹部超音波等檢查綜合評估。";
+      } else {
+        ageNote.style.display = "none";
+      }
+
+      resultBox.style.display = "block";
+    });
+
+    resetBtn.addEventListener("click", function () {
+      form.reset();
+      errorMsg.style.display = "none";
+      resultBox.style.display = "none";
+    });
+  </script>
+</body>
+</html>
